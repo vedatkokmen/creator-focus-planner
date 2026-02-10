@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creator Focus Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100">
+  <div class="max-w-5xl mx-auto px-6 py-10">
+    <header class="mb-8">
+      <div class="flex items-center justify-between">
+        <h1 class="text-3xl font-bold">Creator Focus Planner</h1>
+        <span class="text-xs uppercase tracking-widest text-slate-400">One-week plan</span>
+      </div>
+      <p class="text-slate-300 mt-3">Turn creator overwhelm into a focused 3‑post week. Drop ideas, score impact vs effort, and get a simple schedule.</p>
+    </header>
+
+    <section class="grid md:grid-cols-2 gap-6 mb-8">
+      <div class="bg-slate-900/60 rounded-xl p-5 border border-slate-800">
+        <h2 class="text-lg font-semibold mb-4">Your setup</h2>
+        <div class="space-y-3">
+          <label class="block">
+            <span class="text-sm text-slate-400">Primary platform</span>
+            <input id="platform" class="mt-1 w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2" placeholder="YouTube, Instagram, TikTok..." />
+          </label>
+          <label class="block">
+            <span class="text-sm text-slate-400">Hours available per week</span>
+            <input id="hours" type="number" min="1" class="mt-1 w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2" placeholder="6" />
+          </label>
+          <div>
+            <span class="text-sm text-slate-400">Content pillars (3 max)</span>
+            <div class="mt-2 grid grid-cols-1 gap-2">
+              <input class="pillar bg-slate-950 border border-slate-800 rounded-lg px-3 py-2" placeholder="Pillar 1" />
+              <input class="pillar bg-slate-950 border border-slate-800 rounded-lg px-3 py-2" placeholder="Pillar 2" />
+              <input class="pillar bg-slate-950 border border-slate-800 rounded-lg px-3 py-2" placeholder="Pillar 3" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/60 rounded-xl p-5 border border-slate-800">
+        <h2 class="text-lg font-semibold mb-2">How it works</h2>
+        <ol class="text-slate-300 space-y-2 list-decimal list-inside">
+          <li>Add content ideas below.</li>
+          <li>Score each idea for impact and effort.</li>
+          <li>Click “Build my week” to get your top 3.</li>
+        </ol>
+        <div class="mt-4 text-sm text-slate-400">
+          Tip: If you only have 3–5 hours, keep effort scores low (1–2) to avoid burnout.
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-slate-900/60 rounded-xl p-5 border border-slate-800 mb-8">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold">Idea backlog</h2>
+        <button id="addRow" class="text-sm px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700">+ Add idea</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead class="text-slate-400">
+            <tr>
+              <th class="text-left py-2">Idea</th>
+              <th class="text-left py-2">Pillar</th>
+              <th class="text-left py-2">Impact (1–5)</th>
+              <th class="text-left py-2">Effort (1–5)</th>
+            </tr>
+          </thead>
+          <tbody id="ideaRows" class="text-slate-200"></tbody>
+        </table>
+      </div>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <button id="buildWeek" class="px-4 py-2 rounded-lg bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400">Build my week</button>
+        <button id="savePlan" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700">Save</button>
+        <button id="loadPlan" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700">Load</button>
+        <button id="resetPlan" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700">Reset</button>
+      </div>
+    </section>
+
+    <section class="grid md:grid-cols-2 gap-6">
+      <div class="bg-slate-900/60 rounded-xl p-5 border border-slate-800">
+        <h2 class="text-lg font-semibold mb-4">Your 3‑post week</h2>
+        <div id="schedule" class="space-y-3 text-slate-300">
+          <p class="text-slate-500">Generate a plan to see your schedule.</p>
+        </div>
+      </div>
+      <div class="bg-slate-900/60 rounded-xl p-5 border border-slate-800">
+        <h2 class="text-lg font-semibold mb-4">Creator focus notes</h2>
+        <ul class="space-y-2 text-slate-300 list-disc list-inside">
+          <li>Only 3 posts this week. Consistency beats chaos.</li>
+          <li>Batch one session for scripting and one for recording/editing.</li>
+          <li>Archive the rest — you can pull them next week.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const ideaRows = document.getElementById('ideaRows');
+    const schedule = document.getElementById('schedule');
+
+    const createRow = (data = {}) => {
+      const tr = document.createElement('tr');
+      tr.className = 'border-t border-slate-800';
+      tr.innerHTML = `
+        <td class="py-2 pr-2"><input class="idea w-full bg-slate-950 border border-slate-800 rounded-lg px-2 py-1" placeholder="Idea" value="${data.idea || ''}"></td>
+        <td class="py-2 pr-2"><input class="pillarPick w-full bg-slate-950 border border-slate-800 rounded-lg px-2 py-1" placeholder="Pillar" value="${data.pillar || ''}"></td>
+        <td class="py-2 pr-2"><input class="impact w-20 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1" type="number" min="1" max="5" value="${data.impact || ''}"></td>
+        <td class="py-2"><input class="effort w-20 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1" type="number" min="1" max="5" value="${data.effort || ''}"></td>
+      `;
+      ideaRows.appendChild(tr);
+    };
+
+    const seedRows = () => {
+      ideaRows.innerHTML = '';
+      for (let i = 0; i < 5; i++) createRow();
+    };
+
+    const collectIdeas = () => {
+      return Array.from(ideaRows.querySelectorAll('tr')).map(row => ({
+        idea: row.querySelector('.idea').value.trim(),
+        pillar: row.querySelector('.pillarPick').value.trim(),
+        impact: Number(row.querySelector('.impact').value),
+        effort: Number(row.querySelector('.effort').value)
+      })).filter(item => item.idea);
+    };
+
+    const buildSchedule = () => {
+      const ideas = collectIdeas();
+      if (!ideas.length) {
+        schedule.innerHTML = '<p class="text-slate-500">Add at least one idea first.</p>';
+        return;
+      }
+      const scored = ideas.map(item => ({
+        ...item,
+        score: item.effort ? (item.impact || 1) / item.effort : (item.impact || 1)
+      })).sort((a, b) => b.score - a.score).slice(0, 3);
+
+      const days = ['Mon', 'Wed', 'Fri'];
+      schedule.innerHTML = scored.map((item, index) => `
+        <div class="p-3 rounded-lg bg-slate-950 border border-slate-800">
+          <div class="text-xs uppercase tracking-widest text-slate-400">${days[index]} • ${item.pillar || 'General'}</div>
+          <div class="font-semibold">${item.idea}</div>
+          <div class="text-xs text-slate-400">Impact ${item.impact || '-'} / Effort ${item.effort || '-'} • Score ${item.score.toFixed(2)}</div>
+        </div>
+      `).join('');
+    };
+
+    const savePlan = () => {
+      const data = {
+        platform: document.getElementById('platform').value,
+        hours: document.getElementById('hours').value,
+        pillars: Array.from(document.querySelectorAll('.pillar')).map(p => p.value),
+        ideas: collectIdeas()
+      };
+      localStorage.setItem('creatorFocusPlan', JSON.stringify(data));
+      alert('Saved locally.');
+    };
+
+    const loadPlan = () => {
+      const raw = localStorage.getItem('creatorFocusPlan');
+      if (!raw) return alert('No saved plan found.');
+      const data = JSON.parse(raw);
+      document.getElementById('platform').value = data.platform || '';
+      document.getElementById('hours').value = data.hours || '';
+      document.querySelectorAll('.pillar').forEach((p, i) => p.value = data.pillars?.[i] || '');
+      ideaRows.innerHTML = '';
+      (data.ideas || []).forEach(idea => createRow(idea));
+      if (!(data.ideas || []).length) seedRows();
+      buildSchedule();
+    };
+
+    const resetPlan = () => {
+      document.getElementById('platform').value = '';
+      document.getElementById('hours').value = '';
+      document.querySelectorAll('.pillar').forEach(p => p.value = '');
+      seedRows();
+      schedule.innerHTML = '<p class="text-slate-500">Generate a plan to see your schedule.</p>';
+    };
+
+    document.getElementById('addRow').addEventListener('click', () => createRow());
+    document.getElementById('buildWeek').addEventListener('click', buildSchedule);
+    document.getElementById('savePlan').addEventListener('click', savePlan);
+    document.getElementById('loadPlan').addEventListener('click', loadPlan);
+    document.getElementById('resetPlan').addEventListener('click', resetPlan);
+
+    seedRows();
+  </script>
+</body>
+</html>
